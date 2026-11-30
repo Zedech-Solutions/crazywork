@@ -13,29 +13,59 @@ export type PurchaseData = {
   }[];
 };
 
+type GtagWindow = Window & {
+  gtag?: (...args: unknown[]) => void;
+};
+
+// Retries until the tracker's script is ready (up to 10s). The localStorage
+// mark per order keeps a reload of this page from counting the sale twice.
+function sendOnce(key: string, send: () => boolean) {
+  let sent = false;
+
+  const timer = window.setInterval(() => {
+    if (sent) return;
+
+    try {
+      if (localStorage.getItem(key)) {
+        sent = true;
+        window.clearInterval(timer);
+        return;
+      }
+    } catch {
+      // Continue if browser storage is unavailable.
+    }
+
+    sent = send();
+
+    if (sent) {
+      try {
+        localStorage.setItem(key, "1");
+      } catch {
+        // Storage failure must not break checkout.
+      }
+      window.clearInterval(timer);
+    }
+  }, 500);
+
+  const stop = window.setTimeout(
+    () => window.clearInterval(timer),
+    10000,
+  );
+
+  return () => {
+    window.clearInterval(timer);
+    window.clearTimeout(stop);
+  };
+}
+
 export default function PurchaseEvent({
   purchase,
 }: {
   purchase: PurchaseData;
 }) {
   useEffect(() => {
-    const key = `meta-purchase:${purchase.orderNumber}`;
-    let sent = false;
-
-    const timer = window.setInterval(() => {
-      if (sent) return;
-
-      try {
-        if (localStorage.getItem(key)) {
-          sent = true;
-          window.clearInterval(timer);
-          return;
-        }
-      } catch {
-        // Continue if browser storage is unavailable.
-      }
-
-      sent = trackMeta(
+    const stopMeta = sendOnce(`meta-purchase:${purchase.orderNumber}`, () =>
+      trackMeta(
         "Purchase",
         {
           value: purchase.value,
@@ -51,26 +81,29 @@ export default function PurchaseEvent({
           ),
         },
         `purchase-${purchase.orderNumber}`,
-      );
-
-      if (sent) {
-        try {
-          localStorage.setItem(key, "1");
-        } catch {
-          // Storage failure must not break checkout.
-        }
-        window.clearInterval(timer);
-      }
-    }, 500);
-
-    const stop = window.setTimeout(
-      () => window.clearInterval(timer),
-      10000,
+      ),
     );
 
+    // gtag only exists in production (app/google-analytics.tsx).
+    const stopGa4 = sendOnce(`ga4-purchase:${purchase.orderNumber}`, () => {
+      const gtag = (window as GtagWindow).gtag;
+      if (!gtag) return false;
+      gtag("event", "purchase", {
+        transaction_id: purchase.orderNumber,
+        value: purchase.value,
+        currency: "MYR",
+        items: purchase.contents.map((item) => ({
+          item_id: item.id,
+          price: item.item_price,
+          quantity: item.quantity,
+        })),
+      });
+      return true;
+    });
+
     return () => {
-      window.clearInterval(timer);
-      window.clearTimeout(stop);
+      stopMeta();
+      stopGa4();
     };
   }, [purchase]);
 
