@@ -70,7 +70,6 @@ describe("organizationJsonLd", () => {
   const TIKTOK = "https://www.tiktok.com/@crazyworkapparel";
   const org = {
     socialInstagram: "https://instagram.com/crazywork.my",
-    socialTiktok: "",
     socialEmail: "contact@crazywork.store",
     shippingWest: 800,
     shippingEast: 1500,
@@ -90,9 +89,9 @@ describe("organizationJsonLd", () => {
     });
   });
 
-  test("lists a TikTok set in settings once, and omits an unset email", () => {
-    const ld = organizationJsonLd({ ...org, socialInstagram: "", socialTiktok: TIKTOK, socialEmail: "" });
-    expect(ld.sameAs).toEqual([TIKTOK, FB]);
+  test("skips an unset Instagram and omits an unset email", () => {
+    const ld = organizationJsonLd({ ...org, socialInstagram: "", socialEmail: "" });
+    expect(ld.sameAs).toEqual([FB, TIKTOK]);
     expect(ld).not.toHaveProperty("email");
   });
 

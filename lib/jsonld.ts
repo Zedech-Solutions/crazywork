@@ -19,7 +19,9 @@ export function JsonLd({ data }: { data: unknown }) {
 
 const brandOrg = () => ({ "@type": "Organization", name: SITE_NAME, url: SITE_URL });
 
-// shortcut: profiles with no admin setting yet; move to lib/settings.ts if they ever change.
+// Owner-confirmed profile URLs. TikTok is used instead of settings.socialTiktok,
+// which holds a share link (tracking params) that would list the profile twice.
+// shortcut: hard-coded; move to lib/settings.ts if they ever change.
 const EXTRA_PROFILES = [
   "https://www.facebook.com/profile.php?id=61592276604462",
   "https://www.tiktok.com/@crazyworkapparel",
@@ -62,13 +64,12 @@ function shippingService(s: { shippingWest: number; shippingEast: number; freeSh
 
 export function organizationJsonLd(s: {
   socialInstagram: string;
-  socialTiktok: string;
   socialEmail: string;
   shippingWest: number;
   shippingEast: number;
   freeShippingThreshold: number;
 }) {
-  const sameAs = [...new Set([s.socialInstagram, s.socialTiktok, ...EXTRA_PROFILES].filter(Boolean))];
+  const sameAs = [s.socialInstagram.trim(), ...EXTRA_PROFILES].filter(Boolean);
   return {
     "@context": CONTEXT,
     ...brandOrg(),
