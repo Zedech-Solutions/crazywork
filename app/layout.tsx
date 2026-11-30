@@ -1,4 +1,5 @@
 import MetaPixel from "./meta-pixel";
+import GoogleAnalytics from "./google-analytics";
 import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import { SITE_URL } from "@/lib/seo";
@@ -41,6 +42,8 @@ export default function RootLayout({
     >
 <body className="antialiased">
   <MetaPixel />
+  {/* Production only, so previews and local dev never send data to GA4. */}
+  {process.env.VERCEL_ENV === "production" && <GoogleAnalytics />}
   {children}
 </body>
     </html>
