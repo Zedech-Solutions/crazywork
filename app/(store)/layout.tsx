@@ -6,6 +6,7 @@ import { Footer } from "@/components/site/footer";
 import { Navbar } from "@/components/site/navbar";
 import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/jsonld";
 import { getSettings } from "@/lib/settings";
+import GoogleAnalytics from "@/app/google-analytics";
 
 export default async function StoreLayout({
   children,
@@ -17,6 +18,8 @@ export default async function StoreLayout({
     <CartProvider>
       <WishlistProvider>
       <JsonLd data={[organizationJsonLd(settings), websiteJsonLd()]} />
+      {/* Store pages only (not /admin), and production only so previews and dev never send data. */}
+      {process.env.VERCEL_ENV === "production" && <GoogleAnalytics />}
       {settings.announcementBar && (
         <p className="bg-ember px-4 py-1.5 text-center text-xs font-bold uppercase tracking-[0.25em] text-peach">
           {settings.announcementBar}
