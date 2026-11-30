@@ -12,6 +12,7 @@ const SHOP_LINKS = [
 
 const HELP_LINKS = [
   { href: "/faq", label: "FAQ" },
+  { href: "/shipping-returns", label: "Shipping & Returns" },
   { href: "/orders/lookup", label: "Track Order" },
   { href: "/account", label: "Account" },
 ];

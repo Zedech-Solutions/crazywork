@@ -66,26 +66,68 @@ describe("productJsonLd", () => {
 });
 
 describe("organizationJsonLd", () => {
-  test("lists only the social links that are set", () => {
-    const ld = organizationJsonLd({
-      socialInstagram: "https://instagram.com/crazywork.my",
-      socialTiktok: "",
-      socialEmail: "contact@crazywork.store",
-    });
-    expect(ld).toMatchObject({
+  const FB = "https://www.facebook.com/profile.php?id=61592276604462";
+  const TIKTOK = "https://www.tiktok.com/@crazyworkapparel";
+  const org = {
+    socialInstagram: "https://instagram.com/crazywork.my",
+    socialTiktok: "",
+    socialEmail: "contact@crazywork.store",
+    shippingWest: 800,
+    shippingEast: 1500,
+    freeShippingThreshold: 29900,
+  };
+
+  test("adds the set social links, Facebook and TikTok, founder and founding date", () => {
+    expect(organizationJsonLd(org)).toMatchObject({
       "@type": "Organization",
       name: "CRAZYWORK",
       url: SITE_URL,
       logo: `${SITE_URL}/icon.png`,
-      sameAs: ["https://instagram.com/crazywork.my"],
+      sameAs: ["https://instagram.com/crazywork.my", FB, TIKTOK],
       email: "contact@crazywork.store",
+      founder: { "@type": "Person", name: "Yuan" },
+      foundingDate: "2025",
     });
   });
 
-  test("omits sameAs and email when none are set", () => {
-    const ld = organizationJsonLd({ socialInstagram: "", socialTiktok: "", socialEmail: "" });
-    expect(ld).not.toHaveProperty("sameAs");
+  test("lists a TikTok set in settings once, and omits an unset email", () => {
+    const ld = organizationJsonLd({ ...org, socialInstagram: "", socialTiktok: TIKTOK, socialEmail: "" });
+    expect(ld.sameAs).toEqual([TIKTOK, FB]);
     expect(ld).not.toHaveProperty("email");
+  });
+
+  test("states the 3-day, free, exchange-only return policy for Malaysia", () => {
+    expect(organizationJsonLd(org).hasMerchantReturnPolicy).toEqual({
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: "MY",
+      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+      merchantReturnDays: 3,
+      returnMethod: "https://schema.org/ReturnByMail",
+      returnFees: "https://schema.org/FreeReturn",
+      refundType: "https://schema.org/ExchangeRefund",
+      itemCondition: "https://schema.org/NewCondition",
+      merchantReturnLink: `${SITE_URL}/shipping-returns`,
+    });
+  });
+
+  test("ships free from the threshold (as checkout does), else up to the higher fee", () => {
+    const [paid, free] = organizationJsonLd(org).hasShippingService.shippingConditions;
+    expect(paid).toMatchObject({
+      shippingDestination: { "@type": "DefinedRegion", addressCountry: "MY" },
+      orderValue: { currency: "MYR", maxValue: 298.99 },
+      shippingRate: { currency: "MYR", maxValue: 15 },
+    });
+    expect(free).toMatchObject({
+      orderValue: { currency: "MYR", minValue: 299 },
+      shippingRate: { currency: "MYR", value: 0 },
+    });
+  });
+
+  test("has only the free band when the threshold is 0", () => {
+    const { shippingConditions } = organizationJsonLd({ ...org, freeShippingThreshold: 0 })
+      .hasShippingService;
+    expect(shippingConditions).toHaveLength(1);
+    expect(shippingConditions[0].shippingRate).toMatchObject({ value: 0 });
   });
 });
 

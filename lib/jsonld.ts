@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import { fromSen } from "@/lib/money";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const CONTEXT = "https://schema.org";
@@ -18,18 +19,66 @@ export function JsonLd({ data }: { data: unknown }) {
 
 const brandOrg = () => ({ "@type": "Organization", name: SITE_NAME, url: SITE_URL });
 
+// shortcut: profiles with no admin setting yet; move to lib/settings.ts if they ever change.
+const EXTRA_PROFILES = [
+  "https://www.facebook.com/profile.php?id=61592276604462",
+  "https://www.tiktok.com/@crazyworkapparel",
+];
+
+// Size exchanges only, within 3 days of delivery, unworn, CRAZYWORK pays postage,
+// no refunds. Mirrors /shipping-returns.
+const returnPolicy = () => ({
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "MY",
+  returnPolicyCategory: `${CONTEXT}/MerchantReturnFiniteReturnWindow`,
+  merchantReturnDays: 3,
+  returnMethod: `${CONTEXT}/ReturnByMail`,
+  returnFees: `${CONTEXT}/FreeReturn`,
+  refundType: `${CONTEXT}/ExchangeRefund`,
+  itemCondition: `${CONTEXT}/NewCondition`,
+  merchantReturnLink: abs("/shipping-returns"),
+});
+
+// Same rule as checkout (lib/orders.ts): subtotal >= threshold ships free.
+// Google can't split MY into West/East, so the paid band states the higher fee
+// as the most a shopper pays.
+function shippingService(s: { shippingWest: number; shippingEast: number; freeShippingThreshold: number }) {
+  const band = (orderValue: object, shippingRate: object) => ({
+    "@type": "ShippingConditions",
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: "MY" },
+    orderValue: { "@type": "MonetaryAmount", currency: "MYR", ...orderValue },
+    shippingRate: { "@type": "MonetaryAmount", currency: "MYR", ...shippingRate },
+  });
+  const paid = band(
+    { maxValue: fromSen(s.freeShippingThreshold - 1) },
+    { maxValue: fromSen(Math.max(s.shippingWest, s.shippingEast)) },
+  );
+  const free = band({ minValue: fromSen(s.freeShippingThreshold) }, { value: 0 });
+  return {
+    "@type": "ShippingService",
+    shippingConditions: s.freeShippingThreshold > 0 ? [paid, free] : [free],
+  };
+}
+
 export function organizationJsonLd(s: {
   socialInstagram: string;
   socialTiktok: string;
   socialEmail: string;
+  shippingWest: number;
+  shippingEast: number;
+  freeShippingThreshold: number;
 }) {
-  const sameAs = [s.socialInstagram, s.socialTiktok].filter(Boolean);
+  const sameAs = [...new Set([s.socialInstagram, s.socialTiktok, ...EXTRA_PROFILES].filter(Boolean))];
   return {
     "@context": CONTEXT,
     ...brandOrg(),
     logo: abs("/icon.png"),
-    ...(sameAs.length ? { sameAs } : {}),
+    sameAs,
     ...(s.socialEmail ? { email: s.socialEmail } : {}),
+    founder: { "@type": "Person", name: "Yuan" },
+    foundingDate: "2025",
+    hasMerchantReturnPolicy: returnPolicy(),
+    hasShippingService: shippingService(s),
   };
 }
 
