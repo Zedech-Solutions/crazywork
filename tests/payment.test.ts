@@ -101,7 +101,8 @@ describe("StripePayment.createCheckout", () => {
     await paymentWith(client).createCheckout(ORDER, "http://localhost:3002");
     const params = client.calls.sessions[0] as Record<string, any>;
     expect(params.success_url).toBe(
-      `http://localhost:3002/checkout/success?order=${ORDER.orderNumber}`,
+      // Stripe fills {CHECKOUT_SESSION_ID}; the success page uses it to verify payment (PR #38).
+      `http://localhost:3002/checkout/success?order=${ORDER.orderNumber}&session_id={CHECKOUT_SESSION_ID}`,
     );
     expect(params.cancel_url).toBe("http://localhost:3002/cart");
   });
