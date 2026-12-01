@@ -16,6 +16,7 @@ export function Reveal({
   index,
   y = 48,
   as = "div",
+  instant = false,
   ...rest
 }: {
   children: React.ReactNode;
@@ -24,11 +25,13 @@ export function Reveal({
   index?: number;
   y?: number;
   as?: "div" | "section" | "li" | "article";
+  /** Render visible with no animation (above-the-fold items: a fade from opacity 0 delays LCP until JS loads). */
+  instant?: boolean;
 } & Omit<HTMLMotionProps<"div">, "ref">) {
   const Comp = motion[as] as typeof motion.div;
   const reduceMotion = useReducedMotion();
 
-  if (reduceMotion) {
+  if (reduceMotion || instant) {
     return (
       <Comp className={className} {...rest}>
         {children}
