@@ -100,8 +100,8 @@ export default async function ShopPage({
       ) : (
         <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3">
           {products.map((product, i) => (
-            <Reveal key={product.productId} index={i % 6}>
-              <ProductCard product={product} />
+            <Reveal key={product.productId} index={i % 6} instant={i < 4}>
+              <ProductCard product={product} priority={i < 2} />
             </Reveal>
           ))}
         </div>

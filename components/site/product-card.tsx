@@ -38,9 +38,11 @@ export interface CardProduct {
 export function ProductCard({
   product,
   size = "default",
+  priority = false,
 }: {
   product: CardProduct;
   size?: "default" | "large";
+  priority?: boolean;
 }) {
   const cart = useCart();
   const router = useRouter();
@@ -117,6 +119,8 @@ export function ProductCard({
               src={product.image}
               alt={product.name}
               fill
+              priority={priority}
+              fetchPriority={priority ? "high" : undefined}
               sizes={sizesAttr}
               className={cn(
                 "object-cover transition-transform duration-500 group-hover:scale-[1.04]",
@@ -140,7 +144,8 @@ export function ProductCard({
               alt={`${product.name} — alternate view`}
               fill
               sizes={sizesAttr}
-              className="object-cover opacity-0 transition-all duration-500 group-hover:scale-[1.04] group-hover:opacity-100"
+              // hidden below md: phones have no hover, and display:none stops the lazy image downloading
+              className="hidden object-cover opacity-0 transition-all duration-500 group-hover:scale-[1.04] group-hover:opacity-100 md:block"
             />
           ))}
         <div className="absolute left-2 top-2 flex flex-col gap-1.5">
