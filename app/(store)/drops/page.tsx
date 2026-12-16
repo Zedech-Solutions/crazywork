@@ -8,15 +8,18 @@ import { Badge } from "@/components/ui/field";
 import { toCardProduct } from "@/lib/catalog";
 import { getDropsContent } from "@/lib/content";
 import { prisma } from "@/lib/db";
+import { breadcrumbJsonLd, collectionPageJsonLd, JsonLd } from "@/lib/jsonld";
 import { getSetting } from "@/lib/settings";
 import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
 
+const DESCRIPTION =
+  "CRAZYWORK drops are limited runs of gym & lifestyle apparel. When a drop sells out, it stays sold out. Browse the live drop, upcoming drops and the archive.";
+
 export const metadata: Metadata = {
   title: "Limited Drops",
-  description:
-    "CRAZYWORK drops are limited runs of gym & lifestyle apparel. When a drop sells out, it stays sold out. Browse the live drop, upcoming drops and the archive.",
+  description: DESCRIPTION,
   ...pageMeta("/drops"),
 };
 
@@ -48,6 +51,29 @@ export default async function DropsPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <JsonLd
+        data={[
+          collectionPageJsonLd({
+            name: "Limited Drops",
+            path: "/drops",
+            description: DESCRIPTION,
+            items: ordered.flatMap((d) =>
+              d.products.map((p) => {
+                const card = toCardProduct(p);
+                return {
+                  name: p.name,
+                  path: `/product/${p.slug}`,
+                  image: card.imageType === "image" ? card.image : null,
+                };
+              }),
+            ),
+          }),
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Drops", path: "/drops" },
+          ]),
+        ]}
+      />
       <h1 className="headline text-6xl">{content.title}</h1>
       <p className="mt-2 max-w-md text-sm text-brown">{content.description}</p>
 

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GripVertical, Plus, Trash2, X } from "lucide-react";
 import { adminFetch } from "@/components/admin/api";
+import { isVideo } from "@/lib/media";
 import { MediaField } from "@/components/admin/media-field";
 import type { PreviewRegion } from "@/components/admin/home-preview";
 import type { FormPageKey } from "@/components/admin/page-form-editor";
@@ -372,6 +373,13 @@ export default function AdminPagesPage() {
                     value={c.heroImage}
                     onChange={(v) => set("heroImage", v)}
                   />
+                  {isVideo(c.heroImage) && (
+                    <MediaField
+                      label="Video still (an image of the video's first frame, shown while it loads; speeds up the page on phones)"
+                      value={c.heroPoster}
+                      onChange={(v) => set("heroPoster", v)}
+                    />
+                  )}
                   <Field
                     label="Tagline (above headline)"
                     value={c.heroEyebrow}

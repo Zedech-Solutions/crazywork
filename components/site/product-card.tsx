@@ -93,7 +93,6 @@ export function ProductCard({
     <Link
       href={`/product/${product.slug}`}
       className="group block"
-      aria-label={product.name}
     >
       <div
         ref={mediaRef}

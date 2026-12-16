@@ -11,7 +11,15 @@ import { Media } from "@/components/site/media";
 // Scroll-driven parallax for the full-bleed hero media (image or video). The
 // container is oversized (±15% beyond the section) so the vertical drift never
 // reveals an edge. Client component so the home page stays server-rendered.
-export function HeroParallax({ src, alt }: { src: string; alt: string }) {
+export function HeroParallax({
+  src,
+  alt,
+  poster,
+}: {
+  src: string;
+  alt: string;
+  poster?: string;
+}) {
   const reduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 700], [0, 110]);
@@ -26,6 +34,7 @@ export function HeroParallax({ src, alt }: { src: string; alt: string }) {
         src={src}
         alt={alt}
         priority
+        poster={poster}
         sizes="100vw"
         className="absolute inset-0 h-full w-full object-cover opacity-90"
       />

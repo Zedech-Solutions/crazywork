@@ -156,6 +156,7 @@ export function PdpClient({
                   alt={image.alt}
                   fill
                   priority
+                  fetchPriority="high"
                   sizes="(max-width: 1024px) 100vw, 58vw"
                   className="object-cover"
                 />

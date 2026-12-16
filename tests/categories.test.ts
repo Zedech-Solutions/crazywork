@@ -50,7 +50,9 @@ describe("categoryBySlug", () => {
   test("every meta description is 120-160 chars", () => {
     for (const c of CATEGORIES) {
       expect(categoryDescription(c).length, c.slug).toBeGreaterThanOrEqual(120);
-      expect(categoryDescription(c).length, c.slug).toBeLessThanOrEqual(160);
+      expect(categoryDescription(c).length, c.slug).toBeLessThanOrEqual(155);
+      // A trimmed intro ends mid-sentence ("…"); every category needs a whole one.
+      expect(categoryDescription(c), c.slug).not.toMatch(/…$/);
     }
   });
 

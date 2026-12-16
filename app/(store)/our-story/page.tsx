@@ -40,7 +40,7 @@ export default async function OurStoryPage() {
           <Parallax>
             <Media
               src={content.headerImage}
-              alt=""
+              alt={`CRAZYWORK: ${content.title.replace(/\*/g, "").replace(/\s+/g, " ").trim()}`}
               priority
               sizes="100vw"
               className="absolute inset-0 h-full w-full object-cover opacity-70"

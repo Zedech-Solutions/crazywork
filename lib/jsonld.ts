@@ -131,6 +131,35 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
   };
 }
 
+// Listing pages (/shop, /shop/<category>, /drops): the page plus the products it
+// lists, in page order. Each item points at its own product page.
+export function collectionPageJsonLd(p: {
+  name: string;
+  path: string;
+  description: string;
+  items: { name: string; path: string; image?: string | null }[];
+}) {
+  return {
+    "@context": CONTEXT,
+    "@type": "CollectionPage",
+    name: p.name,
+    url: abs(p.path),
+    description: p.description,
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: p.items.length,
+      itemListElement: p.items.map((item, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: item.name,
+        url: abs(item.path),
+        image: item.image ? abs(item.image) : undefined,
+      })),
+    },
+  };
+}
+
 export function faqJsonLd(faqs: { question: string; answer: string }[]) {
   return {
     "@context": CONTEXT,

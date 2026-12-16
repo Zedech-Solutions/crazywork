@@ -9,7 +9,7 @@ export interface Category {
   label: string; // singular, as typed in the admin (product titles, filter chips)
   heading: string; // landing page H1 and title
   intro: string;
-  description?: string; // meta description, when the intro is too short for one
+  description?: string; // meta description (<=155 chars), when the intro doesn't fit one
   aliases?: string[];
 }
 
@@ -20,6 +20,8 @@ export const CATEGORIES: Category[] = [
     heading: "Gym Tank Tops",
     intro:
       "CRAZYWORK tank tops are cut from premium ribbed cotton with a physique-enhancing fit and a structured feel that holds its shape. Made for training and everyday wear.",
+    description:
+      "CRAZYWORK gym tank tops in premium ribbed cotton, with a physique-enhancing fit and a structured feel that holds its shape. For training and everyday wear.",
   },
   {
     slug: "muscle-tees",
@@ -27,6 +29,8 @@ export const CATEGORIES: Category[] = [
     heading: "Muscle Tees",
     intro:
       "The CRAZYWORK Muscle Tee is made from 230 GSM performance fabric, with extended shoulder sleeves for a visually wider upper body and generous arm openings. Made for training and everyday wear.",
+    description:
+      "CRAZYWORK muscle tees in 230 GSM performance fabric, with extended shoulder sleeves for a visually wider upper body. Made for training and everyday wear.",
   },
   {
     slug: "boxy-tees",
@@ -51,6 +55,8 @@ export const CATEGORIES: Category[] = [
     heading: "Baggy Gym Pants",
     intro:
       "Part of the CRAZYWORK Training Dept., the ASCEND Barrel Baggy Pants have a relaxed barrel-leg fit, a stretchable elastic waistband and a wide, gradually flared leg opening. 310 GSM, 50% cotton and 50% polyester.",
+    description:
+      "CRAZYWORK baggy gym pants with a relaxed barrel-leg fit, a stretchable elastic waistband and a wide, gradually flared leg opening. 310 GSM cotton-poly.",
     // shortcut: alias for the live admin typo "Bagyy Pants", remove once the admin value is fixed.
     aliases: ["Bagyy Pants"],
   },
@@ -60,6 +66,8 @@ export const CATEGORIES: Category[] = [
     heading: "Gym Shorts",
     intro:
       "The CRAZYWORK Essential Shorts have a versatile 5-inch-inspired cut and embroidered CRAZYWORK branding. They pair with oversized tees, muscle tees and tanks, for training and casual wear.",
+    description:
+      "CRAZYWORK gym shorts: a 5-inch-inspired cut with embroidered branding, made to pair with oversized tees, muscle tees and tanks for training or casual wear.",
   },
   {
     slug: "socks",
@@ -67,6 +75,8 @@ export const CATEGORIES: Category[] = [
     heading: "Gym Socks",
     intro:
       "The CRAZYWORK Foundation Crew Sock is built for all-day wear and heavy training sessions. Cushioned where it counts, and understated enough to go with everything.",
+    description:
+      "CRAZYWORK gym socks for all-day wear and heavy training sessions. The Foundation Crew Sock is cushioned where it counts and goes with everything.",
   },
 ];
 

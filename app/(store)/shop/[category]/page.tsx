@@ -5,7 +5,7 @@ import { ProductCard } from "@/components/site/product-card";
 import { Reveal } from "@/components/site/reveal";
 import { activeCategories, activeProductCards } from "@/lib/catalog";
 import { categoryBySlug, categoryDescription, categoryFor } from "@/lib/categories";
-import { breadcrumbJsonLd, JsonLd } from "@/lib/jsonld";
+import { breadcrumbJsonLd, collectionPageJsonLd, JsonLd } from "@/lib/jsonld";
 import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
@@ -23,10 +23,14 @@ export async function generateMetadata({
   const { category: slug } = await params;
   const category = categoryBySlug(slug);
   if (!category) return { title: "Not found" };
+  // Share image: the category's first product photo (same order as the page).
+  const cover = (await activeProductCards()).find(
+    (p) => categoryFor(p.category)?.slug === slug && p.imageType === "image" && p.image,
+  );
   return {
     title: category.heading,
     description: categoryDescription(category),
-    ...pageMeta(`/shop/${category.slug}`),
+    ...pageMeta(`/shop/${category.slug}`, cover?.image),
   };
 }
 
@@ -51,11 +55,23 @@ export default async function CategoryPage({
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Shop", path: "/shop" },
-          { name: category.heading, path: `/shop/${slug}` },
-        ])}
+        data={[
+          collectionPageJsonLd({
+            name: category.heading,
+            path: `/shop/${slug}`,
+            description: categoryDescription(category),
+            items: products.map((p) => ({
+              name: p.name,
+              path: `/product/${p.slug}`,
+              image: p.imageType === "image" ? p.image : null,
+            })),
+          }),
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Shop", path: "/shop" },
+            { name: category.heading, path: `/shop/${slug}` },
+          ]),
+        ]}
       />
       <h1 className="headline text-6xl">{category.heading}</h1>
       <p className="mt-3 max-w-2xl text-sm text-brown">{category.intro}</p>
