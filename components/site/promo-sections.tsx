@@ -22,7 +22,7 @@ function Slide({ section, active }: { section: HomeSection; active: boolean }) {
         <Parallax>
           <Media
             src={section.image}
-            alt=""
+            alt={section.eyebrow || section.heading.replace(/\*/g, "").replace(/\s+/g, " ").trim()}
             sizes="100vw"
             className="absolute inset-0 h-full w-full object-cover"
           />

@@ -1,3 +1,4 @@
+import { preconnect } from "react-dom";
 import { CartProvider } from "@/components/cart/cart-context";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { WishlistProvider } from "@/components/wishlist/wishlist-context";
@@ -14,6 +15,8 @@ export default async function StoreLayout({
   children: React.ReactNode;
 }) {
   const settings = await getSettings();
+  // Product and hero media live on the R2 bucket; open that connection early.
+  if (process.env.R2_PUBLIC_BASE_URL) preconnect(new URL(process.env.R2_PUBLIC_BASE_URL).origin);
   return (
     <CartProvider>
       <WishlistProvider>

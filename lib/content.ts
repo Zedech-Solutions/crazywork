@@ -62,6 +62,7 @@ export interface HomeContent {
   heroHeadline: string; // supports "\n" line breaks and *accent* words
   heroSub: string;
   heroImage: string;
+  heroPoster: string; // still shown while a hero video loads; also the mobile LCP image
   heroCtaPrimary: Cta;
   heroCtaSecondary: Cta;
   marquee: string[];
@@ -92,6 +93,7 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
   heroSub:
     "Premium gym and lifestyle clothing for those who give their absolute best. Identity. Mindset. Lifestyle.",
   heroImage: "/images/hero.svg",
+  heroPoster: "",
   heroCtaPrimary: { label: "Shop Now →", href: "/shop" },
   heroCtaSecondary: { label: "● Latest Drop", href: "/drops" },
   marquee: [

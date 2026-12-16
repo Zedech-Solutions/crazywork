@@ -79,7 +79,8 @@ export function ColourDropdown({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label="Colour"
+        // includes the visible value so voice-control users can say what they see
+        aria-label={`Colour: ${value}`}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") {

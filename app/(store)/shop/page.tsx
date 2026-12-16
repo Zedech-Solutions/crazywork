@@ -5,6 +5,7 @@ import { ProductCard } from "@/components/site/product-card";
 import { Reveal } from "@/components/site/reveal";
 import { activeCategories, activeProductCards } from "@/lib/catalog";
 import { categoryFor, categoryLinks } from "@/lib/categories";
+import { breadcrumbJsonLd, collectionPageJsonLd, JsonLd } from "@/lib/jsonld";
 import { pageMeta } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +16,9 @@ export const dynamic = "force-dynamic";
 
 // ?sort= and utm variants canonicalise to /shop; an old ?category= link to its
 // category page.
+const DESCRIPTION =
+  "Shop CRAZYWORK, Malaysian gym & lifestyle apparel: tank tops, muscle tees, boxy tees, oversized tees, baggy pants, shorts and socks, built for the work.";
+
 export async function generateMetadata({
   searchParams,
 }: {
@@ -23,8 +27,7 @@ export async function generateMetadata({
   const match = categoryFor((await searchParams).category);
   return {
     title: "Shop Gym Wear",
-    description:
-      "Shop CRAZYWORK, Malaysian gym & lifestyle apparel: tank tops, muscle tees, boxy tees, oversized tees, baggy pants, shorts and socks, built for the work.",
+    description: DESCRIPTION,
     ...pageMeta(match ? `/shop/${match.slug}` : "/shop"),
   };
 }
@@ -66,6 +69,27 @@ export default async function ShopPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      {/* A ?category= view canonicalises to its category page, which has its own list. */}
+      {!category && (
+        <JsonLd
+          data={[
+            collectionPageJsonLd({
+              name: "Shop All",
+              path: "/shop",
+              description: DESCRIPTION,
+              items: products.map((p) => ({
+                name: p.name,
+                path: `/product/${p.slug}`,
+                image: p.imageType === "image" ? p.image : null,
+              })),
+            }),
+            breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Shop", path: "/shop" },
+            ]),
+          ]}
+        />
+      )}
       <h1 className="headline text-6xl">Shop All</h1>
       <p className="mt-2 text-sm text-brown">
         {products.length} piece{products.length === 1 ? "" : "s"} · built for the work

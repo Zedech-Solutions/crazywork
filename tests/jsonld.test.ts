@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   blogPostingJsonLd,
   breadcrumbJsonLd,
+  collectionPageJsonLd,
   faqJsonLd,
   jsonLdHtml,
   organizationJsonLd,
@@ -172,5 +173,38 @@ describe("blogPostingJsonLd", () => {
     );
     expect(undated).not.toHaveProperty("datePublished");
     expect(undated).not.toHaveProperty("image");
+  });
+});
+
+describe("collectionPageJsonLd", () => {
+  test("lists each product in order with absolute urls", () => {
+    const data = collectionPageJsonLd({
+      name: "Gym Shorts",
+      path: "/shop/shorts",
+      description: "Shorts.",
+      items: [
+        { name: "Essential Shorts", path: "/product/essential-shorts", image: "/images/a.webp" },
+        { name: "Mesh Shorts", path: "/product/mesh-shorts", image: null },
+      ],
+    });
+    expect(data["@type"]).toBe("CollectionPage");
+    expect(data.url).toBe(`${SITE_URL}/shop/shorts`);
+    expect(data.mainEntity.numberOfItems).toBe(2);
+    expect(data.mainEntity.itemListElement).toEqual([
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Essential Shorts",
+        url: `${SITE_URL}/product/essential-shorts`,
+        image: `${SITE_URL}/images/a.webp`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Mesh Shorts",
+        url: `${SITE_URL}/product/mesh-shorts`,
+        image: undefined,
+      },
+    ]);
   });
 });

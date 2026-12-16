@@ -9,12 +9,14 @@ export function Media({
   className,
   sizes = "100vw",
   priority,
+  poster,
 }: {
   src: string;
   alt?: string;
   className?: string;
   sizes?: string;
   priority?: boolean;
+  poster?: string;
 }) {
   if (isVideo(src)) {
     return (
@@ -25,6 +27,7 @@ export function Media({
         loop
         playsInline
         preload="metadata"
+        poster={poster || undefined}
         aria-label={alt || undefined}
         className={className ?? "absolute inset-0 h-full w-full object-cover"}
       />
@@ -36,6 +39,7 @@ export function Media({
       alt={alt}
       fill
       priority={priority}
+      fetchPriority={priority ? "high" : undefined}
       sizes={sizes}
       className={className}
     />

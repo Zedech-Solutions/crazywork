@@ -128,7 +128,6 @@ export function EmailPopup({
         ref={tabRef}
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`Get ${percentage}% off your first purchase`}
         style={{ transformOrigin: "left center" }}
         className="group fixed left-0 top-1/2 z-40 flex -translate-y-1/2 items-stretch shadow-[2px_3px_0_rgba(26,26,26,0.28)] will-change-transform"
       >
@@ -138,11 +137,12 @@ export function EmailPopup({
           <span className="relative block h-12 w-5">
             <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 whitespace-nowrap subhead text-sm tracking-[0.12em]">
               {percentage}% OFF
+              <span className="sr-only"> your first purchase</span>
             </span>
           </span>
         </span>
         {/* white panel pops out on hover, carrying the rotated CRAZYWORK logo */}
-        <span className="flex w-0 items-center justify-center overflow-hidden rounded-r-sm border border-transparent bg-transparent text-ink transition-[width,border-color,background-color] duration-300 ease-out group-hover:w-9 group-hover:border-ink group-hover:bg-white">
+        <span aria-hidden className="flex w-0 items-center justify-center overflow-hidden rounded-r-sm border border-transparent bg-transparent text-ink transition-[width,border-color,background-color] duration-300 ease-out group-hover:w-9 group-hover:border-ink group-hover:bg-white">
           <span className="relative block h-[4.5rem] w-5">
             <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 whitespace-nowrap subhead text-[11px] tracking-[0.25em]">
               CRAZYWORK

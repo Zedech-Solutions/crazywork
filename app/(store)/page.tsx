@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { preload } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { CountdownTimer } from "@/components/site/countdown-timer";
 import { HeroParallax } from "@/components/site/hero-parallax";
@@ -20,6 +21,15 @@ import { getHomeContent } from "@/lib/content";
 import { prisma } from "@/lib/db";
 import { pageMeta } from "@/lib/seo";
 import { getSetting } from "@/lib/settings";
+import { isVideo } from "@/lib/media";
+
+// First frame of the hero video live on 17 Dec 2026, bundled so the poster works
+// before anyone uploads one. shortcut: tied to that one video URL; the admin
+// "Video still" field replaces it, after which this can go.
+const BUNDLED_POSTER = {
+  video: "1796112132258-cabfc5d0.mp4",
+  poster: "/images/hero-poster.webp",
+};
 
 export const revalidate = 60;
 
@@ -53,6 +63,14 @@ export default async function HomePage() {
     getSetting("emailDropLaunch"),
     activeCategories(),
   ]);
+
+  // A 9 MB hero video was the mobile LCP element (~8 s). A poster paints at
+  // once, so it becomes the LCP and the video takes over when it can play.
+  const heroPoster = isVideo(content.heroImage)
+    ? content.heroPoster ||
+      (content.heroImage.endsWith(BUNDLED_POSTER.video) ? BUNDLED_POSTER.poster : "")
+    : "";
+  if (heroPoster) preload(heroPoster, { as: "image", fetchPriority: "high" });
 
   // One section per featured drop. When the admin hasn't featured anything, fall
   // back to a single "The Latest" section of all active products so the home
@@ -94,6 +112,7 @@ export default async function HomePage() {
         <HeroParallax
           src={content.heroImage}
           alt="CRAZYWORK hero"
+          poster={heroPoster}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" />
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">

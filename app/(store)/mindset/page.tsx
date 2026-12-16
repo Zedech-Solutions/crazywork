@@ -36,7 +36,7 @@ export default async function MindsetPage() {
           <Parallax>
             <Media
               src={content.headerImage}
-              alt=""
+              alt={`CRAZYWORK: ${content.headerTitle.replace(/\*/g, "").replace(/\s+/g, " ").trim()}`}
               priority
               sizes="100vw"
               className="absolute inset-0 h-full w-full object-cover opacity-30"
